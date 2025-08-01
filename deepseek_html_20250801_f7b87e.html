@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voucher WiFi Unlimited</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .header {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            color: white;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .voucher-card {
+            border-radius: 15px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-bottom: 25px;
+            border: none;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+        }
+        .voucher-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 12px 20px rgba(0,0,0,0.15);
+        }
+        .card-header {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            color: white;
+            font-weight: bold;
+            padding: 15px;
+            text-align: center;
+        }
+        .card-body {
+            padding: 25px;
+            text-align: center;
+        }
+        .price {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #4e73df;
+            margin: 15px 0;
+        }
+        .duration {
+            font-size: 1.2rem;
+            color: #6c757d;
+            margin-bottom: 20px;
+        }
+        .btn-buy {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            border: none;
+            padding: 10px 25px;
+            font-weight: bold;
+            border-radius: 50px;
+            transition: all 0.3s;
+        }
+        .btn-buy:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(110, 142, 251, 0.4);
+        }
+        .admin-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header text-center position-relative">
+        <h1>Voucher WiFi Unlimited</h1>
+        <p class="lead">Internet cepat tanpa batas dengan harga terjangkau</p>
+        <button id="adminLoginBtn" class="btn btn-light admin-btn">
+            <i class="fas fa-user-shield"></i> Login Admin
+        </button>
+    </div>
+
+    <!-- Voucher Cards Container -->
+    <div class="container">
+        <div class="row" id="voucherContainer">
+            <!-- Kartu voucher akan diisi oleh JavaScript -->
+        </div>
+    </div>
+
+    <!-- Modal Login Admin -->
+    <div class="modal fade" id="adminLoginModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Login Admin</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="adminLoginForm">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" required>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">Login</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Pembelian -->
+    <div class="modal fade" id="purchaseModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Beli Voucher</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="purchaseForm">
+                        <div class="mb-3">
+                            <label class="form-label">Paket</label>
+                            <input type="text" class="form-control" id="packageName" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Durasi</label>
+                            <input type="text" class="form-control" id="packageDuration" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Harga</label>
+                            <input type="text" class="form-control" id="packagePrice" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label for="whatsapp" class="form-label">Nomor WhatsApp</label>
+                            <input type="text" class="form-control" id="whatsapp" required>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">Beli Sekarang</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel (hidden by default) -->
+    <div id="adminPanel" class="hidden container mt-5">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h3>Admin Panel</h3>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-3">
+                    <button id="changeCredentialsBtn" class="btn btn-secondary btn-lg">
+                        <i class="fas fa-user-cog"></i> Ubah User Name dan Password
+                    </button>
+                    <button id="changeDurationPriceBtn" class="btn btn-info btn-lg">
+                        <i class="fas fa-edit"></i> Ubah Durasi dan Harga
+                    </button>
+                    <button id="salesReportBtn" class="btn btn-warning btn-lg">
+                        <i class="fas fa-chart-bar"></i> Laporan Penjualan
+                    </button>
+                    <button id="manageVoucherBtn" class="btn btn-success btn-lg">
+                        <i class="fas fa-ticket-alt"></i> Kelola Voucher
+                    </button>
+                    <button id="salesDataBtn" class="btn btn-dark btn-lg">
+                        <i class="fas fa-database"></i> Data Penjualan
+                    </button>
+                    <button id="logoutBtn" class="btn btn-danger btn-lg">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Sub Panels -->
+    <!-- Change Credentials Panel -->
+    <div id="changeCredentialsPanel" class="hidden container mt-5">
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h3>Ubah User Name dan Password</h3>
+            </div>
+            <div class="card-body">
+                <form id="changeCredentialsForm">
+                    <div class="mb-3">
+                        <label for="newUsername" class="form-label">Username Baru</label>
+                        <input type="text" class="form-control" id="newUsername" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="currentPassword" class="form-label">Password Saat Ini</label>
+                        <input type="password" class="form-control" id="currentPassword" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="newPassword" class="form-label">Password Baru</label>
+                        <input type="password" class="form-control" id="newPassword" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="confirmPassword" class="form-label">Konfirmasi Password Baru</label>
+                        <input type="password" class="form-control" id="confirmPassword" required>
+                    </div>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="button" id="backFromCredentialsBtn" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Kembali
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Simpan Perubahan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Duration and Price Panel -->
+    <div id="changeDurationPricePanel" class="hidden container mt-5">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h3>Ubah Durasi dan Harga</h3>
+            </div>
+            <div class="card-body">
+                <form id="changeDurationPriceForm">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Status</th>
+                                    <th>Nama Paket</th>
+                                    <th>Durasi</th>
+                                    <th>Harga</th>
+                                </tr>
+                            </thead>
+                            <tbody id="durationPriceTableBody">
+                                <!-- Diisi oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-3">
+                        <button type="button" id="backFromDurationPriceBtn" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Kembali
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Simpan Perubahan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sales Report Panel -->
+    <div id="salesReportPanel" class="hidden container mt-5">
+        <div class="card">
+            <div class="card-header bg-warning text-white">
+                <h3>Laporan Penjualan</h3>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <label for="reportType" class="form-label">Jenis Laporan</label>
+                        <select class="form-select" id="reportType">
+                            <option value="daily">Harian</option>
+                            <option value="monthly">Bulanan</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4" id="datePickerContainer">
+                        <label for="reportDate" class="form-label">Tanggal</label>
+                        <input type="date" class="form-control" id="reportDate">
+                    </div>
+                    <div class="col-md-4" id="monthPickerContainer" style="display: none;">
+                        <label for="reportMonth" class="form-label">Bulan</label>
+                        <input type="month" class="form-control" id="reportMonth">
+                    </div>
+                </div>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end mb-3">
+                    <button type="button" id="generateReportBtn" class="btn btn-primary">
+                        <i class="fas fa-chart-line"></i> Generate Laporan
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead class="table-light">
+                            <tr>
+                                <th>No</th>
+                                <th>Tanggal</th>
+                                <th>Jumlah Transaksi</th>
+                                <th>Total Penjualan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salesReportTableBody">
+                            <!-- Diisi oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-3">
+                    <button type="button" id="backFromSalesReportBtn" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Kembali
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manage Voucher Panel -->
+    <div id="manageVoucherPanel" class="hidden container mt-5">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h3>Kelola Voucher</h3>
+            </div>
+            <div class="card-body">
+                <form id="manageVoucherForm">
+                    <div class="mb-3">
+                        <label class="form-label">Paste dari Excel (Format: Kolom 1 untuk Paket 1, Kolom 2 untuk Paket 2, dst.)</label>
+                        <textarea class="form-control" id="voucherBatch" rows="5" placeholder="Tempel data dari Excel di sini..."></textarea>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Paket 1</th>
+                                    <th>Paket 2</th>
+                                    <th>Paket 3</th>
+                                    <th>Paket 4</th>
+                                    <th>Paket 5</th>
+                                    <th>Paket 6</th>
+                                    <th>Paket 7</th>
+                                    <th>Paket 8</th>
+                                </tr>
+                            </thead>
+                            <tbody id="voucherTableBody">
+                                <!-- Diisi oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-3">
+                        <button type="button" id="backFromManageVoucherBtn" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Kembali
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Simpan Voucher
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sales Data Panel -->
+    <div id="salesDataPanel" class="hidden container mt-5">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h3>Data Penjualan</h3>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <label for="salesFilterDate" class="form-label">Filter Tanggal</label>
+                        <input type="date" class="form-control" id="salesFilterDate">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="salesFilterPackage" class="form-label">Filter Paket</label>
+                        <select class="form-select" id="salesFilterPackage">
+                            <option value="all">Semua Paket</option>
+                            <option value="1">Paket 1</option>
+                            <option value="2">Paket 2</option>
+                            <option value="3">Paket 3</option>
+                            <option value="4">Paket 4</option>
+                            <option value="5">Paket 5</option>
+                            <option value="6">Paket 6</option>
+                            <option value="7">Paket 7</option>
+                            <option value="8">Paket 8</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <button type="button" id="applySalesFilterBtn" class="btn btn-primary">
+                            <i class="fas fa-filter"></i> Terapkan Filter
+                        </button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead class="table-light">
+                            <tr>
+                                <th>No</th>
+                                <th>Kode Voucher</th>
+                                <th>Paket</th>
+                                <th>Harga</th>
+                                <th>No WhatsApp</th>
+                                <th>Tanggal/Waktu</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salesDataTableBody">
+                            <!-- Diisi oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-3">
+                    <button type="button" id="backFromSalesDataBtn" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Kembali
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
